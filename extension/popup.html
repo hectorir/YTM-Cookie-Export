@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YTM Cookie</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="logo" src="icon48.png" width="32" height="32" alt="" />
+      <div>
+        <h1>YTM Cookie</h1>
+        <p class="tagline">For Music Assistant</p>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner banner-idle" role="status">
+    Checking for a captured cookie…
+  </div>
+
+  <!-- Empty state -->
+  <section id="empty" class="panel hidden">
+    <p class="lead">No cookie captured yet. Do this once:</p>
+    <ol class="steps">
+      <li>Open <strong>YouTube Music</strong> and sign in</li>
+      <li>Open a <strong>library playlist</strong></li>
+      <li>Come back here and click <strong>Refresh</strong></li>
+    </ol>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="openYtm">Open YouTube Music</button>
+      <button type="button" class="btn btn-ghost" id="refreshEmpty">Refresh</button>
+    </div>
+  </section>
+
+  <!-- Ready state -->
+  <section id="ready" class="panel hidden">
+    <p id="meta" class="meta"></p>
+    <label class="sr-only" for="out">Cookie value</label>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+    <div class="checks" id="checks" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="copy">Copy cookie</button>
+      <button type="button" class="btn btn-ghost" id="refresh">Refresh</button>
+      <button type="button" class="btn btn-ghost" id="clear">Clear</button>
+    </div>
+    <p class="hint">
+      Paste into Music Assistant → Settings → Music sources → YouTube Music →
+      <strong>Login Cookie</strong>.
+    </p>
+  </section>
+
+  <footer>
+    <p>
+      Your cookie stays on this device. Treat it like a password.
+      <a href="https://www.music-assistant.io/music-providers/youtube-music/" target="_blank" rel="noopener">Docs</a>
+    </p>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

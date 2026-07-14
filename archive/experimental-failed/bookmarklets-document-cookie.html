@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube Music Cookie — Request Header export</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #ff0033;
+      --border: #2a2f3a;
+      --code: #0c0e12;
+      --ok: #34a853;
+      --blue: #1a73e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 2rem 1.1rem 4rem; }
+    h1 { font-size: 1.55rem; margin: 0 0 0.4rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.1rem; margin: 0 0 0.65rem; }
+    .lead { color: var(--muted); margin: 0 0 1.4rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 0.2rem 0.55rem;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .badge.ok { background: var(--ok); }
+    .badge.blue { background: var(--blue); }
+    ol { margin: 0.4rem 0 0; padding-left: 1.25rem; }
+    li { margin: 0.35rem 0; }
+    a { color: #8ab4f8; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin: 0.55rem 0 0; }
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+    pre {
+      background: var(--code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0.65rem 0 0;
+    }
+    .warn {
+      border-left: 3px solid #f9ab00;
+      padding: 0.55rem 0.75rem;
+      margin: 0.75rem 0 0;
+      color: #f0d9a0;
+      font-size: 0.92rem;
+    }
+    .err {
+      border-left: 3px solid #ea4335;
+      padding: 0.55rem 0.75rem;
+      margin: 0.75rem 0 0;
+      color: #ffb4ab;
+      font-size: 0.92rem;
+    }
+    .okbox {
+      border-left: 3px solid var(--ok);
+      padding: 0.55rem 0.75rem;
+      margin: 0.75rem 0 0;
+      color: #b7f0c5;
+      font-size: 0.92rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    kbd {
+      font-family: inherit;
+      font-size: 0.85em;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0.05rem 0.35rem;
+      background: #0c0e12;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>YouTube Music: export Request Headers → Cookie</h1>
+    <p class="lead">
+      Music Assistant needs the value under
+      <strong>Network → Headers → Request Headers → Cookie</strong>
+      (starts with <code>YSC=</code> in the docs screenshot) — <em>not</em>
+      Response Headers → Set-Cookie, and not what a normal bookmarklet can read.
+    </p>
+
+    <section class="card">
+      <h2>Why the bookmarklet was wrong</h2>
+      <table>
+        <tr>
+          <th>Source</th>
+          <th>What it is</th>
+          <th>Usable for MA?</th>
+        </tr>
+        <tr>
+          <td><code>document.cookie</code> / page bookmarklet</td>
+          <td>Only non-HttpOnly cookies visible to page JS</td>
+          <td>Often incomplete / wrong</td>
+        </tr>
+        <tr>
+          <td>Response → <strong>Set-Cookie</strong></td>
+          <td>Server telling the browser to store cookies</td>
+          <td>No — not what MA wants</td>
+        </tr>
+        <tr>
+          <td>Request → <strong>Cookie</strong></td>
+          <td>Full jar the browser sends on <code>/youtubei/v1/browse</code></td>
+          <td><strong>Yes</strong></td>
+        </tr>
+      </table>
+      <p class="err">
+        Browsers block page scripts from reading the Request Cookie header and most auth cookies (HttpOnly).
+        A bookmarklet <strong>cannot</strong> legally/safely reproduce that field. That is a browser security rule, not a bug in the script.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge ok">Best auto</span> Local Chrome/Edge extension</h2>
+      <p>
+        Folder: <code>ytm-cookie-export-extension/</code>
+        Uses <code>chrome.cookies.getAll({ url: "https://music.youtube.com/" })</code>
+        — the same cookie jar the browser uses to build Request Headers → Cookie (includes HttpOnly).
+      </p>
+      <ol>
+        <li>Open Chrome/Edge → <code>chrome://extensions</code> (or <code>edge://extensions</code>)</li>
+        <li>Enable <strong>Developer mode</strong></li>
+        <li><strong>Load unpacked</strong> → select the <code>ytm-cookie-export-extension</code> folder in this project</li>
+        <li>Sign in at <a href="https://music.youtube.com/" target="_blank" rel="noopener">music.youtube.com</a> and open a library playlist</li>
+        <li>Click the extension icon → <strong>Copy cookie</strong></li>
+        <li>Paste into Music Assistant → Login Cookie</li>
+      </ol>
+      <p class="okbox">
+        Status line should say “Request Cookie ready” and list <code>__Secure-3PAPISID</code> / <code>SAPISID</code>.
+        String is ordered to start with <code>YSC=</code> when present.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge blue">Zero install</span> Manual Network copy (matches your screenshot)</h2>
+      <ol>
+        <li>Incognito window → <a href="https://music.youtube.com/" target="_blank" rel="noopener">music.youtube.com</a> → sign in</li>
+        <li>DevTools (<kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd> / <kbd>F12</kbd>) → <strong>Network</strong></li>
+        <li>Filter: <code>browse</code></li>
+        <li>Open a library playlist (reload if empty)</li>
+        <li>Click a request like <code>browse?prettyPrint=false</code> or <code>browse?ctoken=…</code></li>
+        <li>Tab: <strong>Headers</strong> (not Cookies, not Payload)</li>
+        <li>Scroll past <em>Response Headers</em> to <strong>Request Headers</strong></li>
+        <li>Find <strong>Cookie:</strong> (value starts with <code>YSC=</code>…)</li>
+        <li>Right‑click the value → Copy value (or triple‑click / select all of that line’s value)</li>
+      </ol>
+      <p class="warn">
+        Do <strong>not</strong> copy from Response Headers → Set-Cookie (SIDCC, etc.).
+        Do <strong>not</strong> use the DevTools “Cookies” response panel as a substitute unless you reassemble every name=value yourself.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">Chrome tip</span> Faster copy in Network</h2>
+      <ol>
+        <li>In Network, click the <code>browse</code> request</li>
+        <li>Under Request Headers, hover <strong>Cookie</strong></li>
+        <li>In recent Chrome: click the copy icon next to the header, or right‑click → Copy value</li>
+      </ol>
+      <p class="hint">
+        Confirm the pasted string contains <code>__Secure-3PAPISID=</code> before saving in Music Assistant.
+        If MA complains about that name, the cookie was not from an authenticated request — browse more library pages and copy again.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>What not to use</h2>
+      <ul>
+        <li>Any <code>javascript:</code> bookmarklet or console <code>document.cookie</code> snippet — incomplete vs Request Cookie</li>
+        <li>Response <strong>Set-Cookie</strong> lines</li>
+        <li>Random cookie-export sites (phishing risk; your Google session is a password)</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
