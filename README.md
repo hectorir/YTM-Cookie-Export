@@ -9,7 +9,7 @@ The extension captures the real **Request Headers → Cookie** value from YouTub
 1. Open Chrome or Edge → `chrome://extensions` (or `edge://extensions`)
 2. Turn on **Developer mode**
 3. Click **Load unpacked**
-4. Select the `extension` folder in this project
+4. Select **this repository folder** (the one that contains `manifest.json`)
 5. Pin the extension if you like
 
 ## Use
@@ -28,17 +28,18 @@ Cookies expire. If Music Assistant shows `401 Unauthorized`, capture a fresh coo
 - The extension only watches `music.youtube.com` requests  
 - Treat the cookie like a password  
 
-## Project layout
-
-| Path | Purpose |
-|------|---------|
-| [`extension/`](extension/) | Chrome extension (load this folder) |
-| [`docs/manual-network.md`](docs/manual-network.md) | Fallback: copy the cookie from DevTools by hand |
-| [`archive/`](archive/) | Old experiments that did not work |
-
 ## Manual fallback
 
-If you prefer not to use the extension, see [`docs/manual-network.md`](docs/manual-network.md).
+If you prefer not to use the extension:
+
+1. Prefer an **incognito** window  
+2. Open YouTube Music and sign in  
+3. DevTools → **Network** → filter `browse`  
+4. Open a library playlist  
+5. Click a `browse` request → **Headers** → **Request Headers** → **Cookie**  
+6. Copy the full value into Music Assistant  
+
+Do **not** copy Response Headers → Set-Cookie. Confirm the string includes `__Secure-3PAPISID=`.
 
 ## License
 
